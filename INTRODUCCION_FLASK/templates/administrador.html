@@ -1,11 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrador</title>
-</head>
-<body>
-    Este es el dashboard de Administrador
-</body>
-</html>
+<!-- HEREDAR LA PLANTILLA -->
+{% extends 'nav_footer.html' %}
+
+{% block title %}
+Panel de administrador
+{% endblock %}
+
+<!-- CONTENIDO DE LA PLANTILLA -->
+{% block content %}
+
+<div class="p-10">
+    <!-- MENSAJES DE JINJA2 -->
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+            {% for mensaje in mensajes %}
+                <div role="alert" class="alert alert-success mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>{{ mensaje }}</span>
+                </div>          
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- MODAL DE REGISTRAR USUARIO -->
+    <dialog id="my_modal_1" class="modal">
+        <div class="modal-box">
+            <div class="modal-action">
+                <form action="/registro" method="POST">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" name="nombre" placeholder="Nombre" class="input input-warning" required>
+                       
+                        <input type="text" name="apellido_p" placeholder="Apellido paterno" class="input input-warning" required>
+                   
+                        <input type="text" name="apellido_m" placeholder="Apellido materno" class="input input-warning" required>
+                       
+                        <input type="email" name="correo" placeholder="Correo" class="input input-warning" required>
+                       
+                        <input type="password" name="password" placeholder="Contraseña" class="input input-warning" required>
+                       
+                        <select name="id_rol" id="id_rol" class="input input-warning" required>
+                            <option value="2">Usuario</option>
+                            <option value="1">Administrador</option>
+                        </select>
+                    </div>
+                    <div class="mt-4 flex justify-end gap-2">
+                        <button type="submit" class="btn btn-primary">Registrarme</button>
+                        <button type="button" class="btn" onclick="my_modal_1.close()">Cerrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- TABLA DE USUARIOS -->
+    <div class="flex w-full flex-col lg:flex-row">
+        <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">Usuario registrados</h2>
+        <button class="btn text-xl font-bold mb-4 grid h-8 grow place-items-center" onclick="my_modal_1.showModal()">Registrar usuario</button>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table w-full border border-base-300 border-collapse">
+            <thead>
+                <tr>
+                    <th class="border border-base-300">ID</th>
+                    <th class="border border-base-300">Nombre</th>
+                    <th class="border border-base-300">Apellido Paterno</th>
+                    <th class="border border-base-300">Apellido Materno</th>
+                    <th class="border border-base-300">Correo</th>
+                    <th class="border border-base-300">Rol</th>
+                    <th class="border border-base-300">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in listUsers %}
+                <tr>
+                    <td class="border border-base-300">{{ usuario[0] }}</td>
+                    <td class="border border-base-300">{{ usuario[1] }}</td>
+                    <td class="border border-base-300">{{ usuario[2] }}</td>
+                    <td class="border border-base-300">{{ usuario[3] }}</td>
+                    <td class="border border-base-300">{{ usuario[4] }}</td>
+                    <td class="border border-base-300">{{ usuario[5] }}</td>
+                    <td class="border border-base-300">
+                        <div class="flex items-center gap-2">
+                            <span>Editar</span>
+                            <form action="{{ url_for('eliminar_usuario', id_usuario=usuario[0]) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('¿Seguro que deseas eliminar a {{ usuario[1] }}?');">
+                                <button type="submit" class="btn btn-error btn-xs">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="border border-base-300 text-center">No hay usuarios registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+```[cite: 1]
+
+Asegúrate de guardar este archivo dentro de tu carpeta `templates` y recargar la vista con `Ctrl + F5` para que se refleje el botón junto a **Editar**[cite: 1, 7].

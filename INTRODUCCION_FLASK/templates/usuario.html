@@ -1,11 +1,209 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Usuarios</title>
-</head>
-<body>
-    Este es el dashboard de Usuarios
-</body>
-</html>
+
+{% extends 'nav_footer.html' %}
+
+{% block title %}Papelería{% endblock %}
+
+{% block content %}
+
+<div class="container mx-auto px-4 py-10">
+
+    <!-- Encabezado -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-base-content">
+                Inventario de papelería
+            </h1>
+            <p class="text-base-content/60 mt-1">
+                Bienvenido, {{ nombre }}. Administra tus productos.
+            </p>
+        </div>
+
+        <div class="badge badge-primary badge-lg p-4">
+            {{ listPapeleria|length }} productos registrados
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+            {% for mensaje in mensajes %}
+                <div class="alert alert-info mb-4">
+                    <span>{{ mensaje }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Formulario -->
+    <div class="card bg-base-100 shadow-xl mb-10">
+        <div class="card-body">
+            <h2 class="card-title mb-4">
+                {% if Papeleria %}
+                    Editar producto
+                {% else %}
+                    Registrar nuevo producto
+                {% endif %}
+            </h2>
+
+            <form
+                action="{% if Papeleria %}{{ url_for('actualizar_papeleria', id=Papeleria[0]) }}{% else %}{{ url_for('guardar_papeleria') }}{% endif %}"
+                method="POST">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Nombre</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="txtNombre"
+                            placeholder="Nombre del producto"
+                            class="input input-bordered w-full"
+                            value="{{ Papeleria[1] if Papeleria else '' }}"
+                            required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Descripción</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="txtDescripcion"
+                            placeholder="Descripción del producto"
+                            class="input input-bordered w-full"
+                            value="{{ Papeleria[2] if Papeleria else '' }}"
+                            required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Costo</span>
+                        </label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            name="txtCosto"
+                            placeholder="0.00"
+                            class="input input-bordered w-full"
+                            value="{{ Papeleria[3] if Papeleria else '' }}"
+                            required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Stock</span>
+                        </label>
+                        <input
+                            type="number"
+                            min="0"
+                            name="txtStock"
+                            placeholder="Cantidad disponible"
+                            class="input input-bordered w-full"
+                            value="{{ Papeleria[4] if Papeleria else '' }}"
+                            required>
+                    </div>
+
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button type="submit" class="btn btn-primary">
+                        {% if Papeleria %}
+                            Guardar cambios
+                        {% else %}
+                            Agregar producto
+                        {% endif %}
+                    </button>
+
+                    {% if Papeleria %}
+                        <a href="{{ url_for('usuario') }}" class="btn btn-ghost">
+                            Cancelar
+                        </a>
+                    {% endif %}
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de productos -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+
+            <h2 class="card-title mb-4">Productos registrados</h2>
+
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Costo</th>
+                            <th>Stock</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for pap in listPapeleria %}
+                        <tr>
+                            <td class="font-bold">{{ pap[0] }}</td>
+                            <td>{{ pap[1] }}</td>
+                            <td>{{ pap[2] }}</td>
+                            <td>${{ pap[3] }}</td>
+                            <td>
+                                {% if pap[4] > 0 %}
+                                    <span class="badge badge-success">
+                                        {{ pap[4] }} disponibles
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-error">
+                                        Sin existencias
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="flex gap-2">
+                                    <a
+                                        href="{{ url_for('editar_papeleria', id=pap[0]) }}"
+                                        class="btn btn-sm btn-info">
+                                        Editar
+                                    </a>
+
+                                    <form
+                                        action="{{ url_for('eliminar_papeleria', id=pap[0]) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('¿Seguro que deseas eliminar este producto?')">
+
+                                        <button type="submit" class="btn btn-sm btn-error">
+                                            Eliminar
+                                        </button>
+
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-8">
+                                No hay productos registrados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
